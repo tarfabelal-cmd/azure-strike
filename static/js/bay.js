@@ -3,7 +3,7 @@ import * as THREE from 'three';
 // These collision footprints are mirrored by multiplayer.py.
 export const BAY_HOUSES=[
   {x:-24,z:-9,w:5,h:3.5,d:5,color:0xf5c798,roof:0xc96b59,sign:'BAIT & TACKLE'},
-  {x:24,z:9,w:5,h:3.7,d:5,color:0x90d3d2,roof:0xe7915d,sign:'BAY CAFE'},
+  {x:24,z:9,w:5,h:3.7,d:5,color:0x90d3d2,roof:0xe7915d,sign:'BAY CAFE',enterable:true},
   {x:-13,z:24,w:5,h:3.4,d:4,color:0xf1dca7,roof:0x5e99a7,sign:'SURF SHOP'},
   {x:13,z:-24,w:5,h:3.6,d:4,color:0xeeb5a5,roof:0x6da6a6,sign:'HARBOR CO.'},
 ];
@@ -13,11 +13,12 @@ export const BAY_CRATES=[
   {x:21,z:-24,w:1.6,h:1.5,d:1.6},
 ];
 export const BAY_PALMS=[[24,-24],[-25,24],[25,24]];
+export const BAY_CARS=[{x:-5,z:10,color:0xe98e6b},{x:5,z:-10,color:0x65b3b0}];
 const WATERFRONT=[
-  {x:-22,z:-37,w:6,h:4.7,d:5,color:0xf0b396,roof:0x5d9fa3,sign:'MARINA'},
-  {x:-14,z:-37,w:6,h:5.1,d:5,color:0xf3d7a4,roof:0xbc7565,sign:'THE LOOKOUT'},
-  {x:14,z:-37,w:6,h:4.8,d:5,color:0x9ed7c8,roof:0xda8b65,sign:'FRESH CATCH'},
-  {x:22,z:-37,w:6,h:5.3,d:5,color:0xf0c1ae,roof:0x6da4b1,sign:'BOATWORKS'},
+  {x:-22,z:-37,w:6,h:6.5,d:5,color:0xf0b396,roof:0x5d9fa3,sign:'MARINA'},
+  {x:-14,z:-37,w:6,h:7.1,d:5,color:0xf3d7a4,roof:0xbc7565,sign:'THE LOOKOUT'},
+  {x:14,z:-37,w:6,h:6.8,d:5,color:0x9ed7c8,roof:0xda8b65,sign:'FRESH CATCH'},
+  {x:22,z:-37,w:6,h:7.3,d:5,color:0xf0c1ae,roof:0x6da4b1,sign:'BOATWORKS'},
 ];
 
 function texture(width,height,draw){
@@ -32,8 +33,8 @@ function sandTexture(){
     ctx.fillStyle='#d2bc8e';ctx.fillRect(0,0,w,h);
     let seed=38127;
     for(let i=0;i<3800;i++){
-      seed=(seed*1664525+1013904223)>>>0;const x=seed%w;
-      seed=(seed*1664525+1013904223)>>>0;const y=seed%h;
+      seed=(seed*1664525+1013904223)>>>0;const x=(seed>>>16)%w;
+      seed=(seed*1664525+1013904223)>>>0;const y=(seed>>>16)%h;
       ctx.fillStyle=i%3?'rgba(106,83,49,.10)':'rgba(255,244,206,.30)';
       ctx.fillRect(x,y,1+(i%3),1);
     }
@@ -52,17 +53,24 @@ function waterTexture(){
   t.repeat.set(12,12);return t;
 }
 
+function roadTexture(){
+  const t=texture(128,128,(ctx,w,h)=>{
+    ctx.fillStyle='#a6aaa2';ctx.fillRect(0,0,w,h);let seed=90210;
+    for(let i=0;i<2200;i++){
+      seed=(seed*1664525+1013904223)>>>0;const x=(seed>>>16)%w;
+      seed=(seed*1664525+1013904223)>>>0;const y=(seed>>>16)%h;
+      ctx.fillStyle=i%2?'rgba(54,67,65,.09)':'rgba(250,241,213,.13)';ctx.fillRect(x,y,1,1);
+    }
+  });
+  t.repeat.set(12,12);return t;
+}
+
 function skyTexture(){
   const sky=texture(1024,512,(ctx,w,h)=>{
     const gradient=ctx.createLinearGradient(0,0,0,h);
     gradient.addColorStop(0,'#527ac1');gradient.addColorStop(.42,'#9ccfe4');
     gradient.addColorStop(.67,'#ffd7af');gradient.addColorStop(1,'#eaa691');
     ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);
-    ctx.fillStyle='rgba(255,245,219,.6)';
-    for(let i=0;i<10;i++){
-      const x=(i*127+70)%w,y=150+(i%3)*31;
-      ctx.beginPath();ctx.ellipse(x,y,65+(i%3)*20,8,0,0,Math.PI*2);ctx.fill();
-    }
   });
   sky.mapping=THREE.EquirectangularReflectionMapping;return sky;
 }
@@ -85,7 +93,7 @@ export function buildBay({scene,group,box,ground}){
   const materials={
     trim:mat(0xf8ecd6), dark:mat(0x274b5b), window:mat(0x4a9ab2,{metalness:.1,roughness:.25}),
     wood:mat(0x9b6b46), darkWood:mat(0x684d3e), awning:mat(0xf07862),
-    mint:mat(0x59b7a3), road:mat(0xa6a7a0), line:mat(0xf6e6c6), leaf:mat(0x3f9f71),
+    mint:mat(0x59b7a3), road:mat(0xffffff), line:mat(0xf6e6c6), leaf:mat(0x3f9f71),
     leafLight:mat(0x63b87e), bark:mat(0x966d50), crate:mat(0xc58b50),
     crateDark:mat(0x845d40), metal:mat(0x577a84), orange:mat(0xf19a5e),
     lantern:mat(0xffe6a1,{emissive:0xffc674,emissiveIntensity:.3}),
@@ -93,6 +101,7 @@ export function buildBay({scene,group,box,ground}){
   const allHouses=[...BAY_HOUSES,...WATERFRONT];
   const houseMaterials=allHouses.map(h=>mat(h.color));
   const roofs=allHouses.map(h=>mat(h.roof));
+  materials.road.map=roadTexture();textures.push(materials.road.map);materials.road.needsUpdate=true;
   const unit=new THREE.BoxGeometry(1,1,1),batches=new Map(),dummy=new THREE.Object3D();
   function detail(m,x,y,z,w,h,d,rx=0,ry=0,rz=0){
     if(!batches.has(m))batches.set(m,[]);
@@ -114,22 +123,49 @@ export function buildBay({scene,group,box,ground}){
   }
   for(const [index,h] of allHouses.entries()){
     const {x,z,w,d}=h,y=h.h,wall=houseMaterials[index],roof=roofs[index];
-    box(x,0,z,w,y,d,wall,index<BAY_HOUSES.length);
+    if(h.enterable){
+      const t=.28,opening=1.4,wing=(w-opening)/2;
+      box(x-w/2+t/2,0,z,t,y,d,wall,true);box(x+w/2-t/2,0,z,t,y,d,wall,true);
+      box(x,0,z-d/2+t/2,w,y,t,wall,true);
+      for(const side of [-1,1])box(x+side*(opening/2+wing/2),0,z+d/2-t/2,wing,y,t,wall,true);
+      detail(wall,x,2.18,z+d/2-t/2,opening,y-2.18,t);
+      detail(materials.wood,x,.012,z,w-.35,.05,d-.35);
+      box(x,0,z-1.6,3,1.05,.55,materials.wood,true);
+      detail(materials.trim,x,1.05,z-1.6,3.15,.12,.7);
+      for(let j=-1;j<=1;j++){
+        detail(materials.orange,x+j*.6,1.18,z-1.6,.18,.28,.18);
+        detail(materials.lantern,x+j*.6,1.46,z-1.6,.12,.12,.12);
+      }
+      detail(materials.darkWood,x,2.3,z-d/2+.24,3,.12,.4);
+    }else box(x,0,z,w,y,d,wall,index<BAY_HOUSES.length);
     detail(materials.trim,x,.05,z,w+.12,.18,d+.12);
     detail(materials.trim,x,y-.2,z,w+.14,.22,d+.14);
     for(const side of [-1,1]){
       const face=z+side*(d/2+.07);
-      detail(materials.dark,x,0,face,.98,2.1,.12);
+      if(!(h.enterable && side===1))detail(materials.dark,x,0,face,.98,2.1,.12);
       detail(materials.trim,x,0,face+side*.04,1.14,.12,.17);
       detail(materials.trim,x-.56,0,face+side*.04,.12,2.15,.17);
       detail(materials.trim,x+.56,0,face+side*.04,.12,2.15,.17);
       for(const s of [-1,1])windowAt(x+s*1.52,1.03,face,1.0);
+      if(y>4.5){
+        for(const s of [-1,0,1])windowAt(x+s*1.55,3.8,face,.9);
+        detail(materials.trim,x,3.55,face+side*.15,w-.5,.14,.4);
+      }
     }
     // Porch awning and layered pitched roof.
     for(let s=-2;s<=2;s++)detail(s%2?materials.trim:materials.awning,x+s*.38,2.05,z+d/2+.55,.39,.11,1.2,.15);
     detail(materials.darkWood,x-.94,0,z+d/2+1.05,.1,2.08,.1);
     detail(materials.darkWood,x+.94,0,z+d/2+1.05,.1,2.08,.1);
     const rise=1.05,half=d/2+.3,slope=Math.hypot(half,rise),angle=Math.atan2(rise,half);
+    const gables=new THREE.BufferGeometry();
+    const triangles=[];
+    for(const side of [-1,1]){
+      const end=x+side*w/2;
+      triangles.push(end,y,z-d/2,end,y,z+d/2,end,y+rise,z);
+    }
+    gables.setAttribute('position',new THREE.Float32BufferAttribute(triangles,3));gables.computeVertexNormals();
+    const gableMaterial=mat(h.color,{side:THREE.DoubleSide});
+    group.add(new THREE.Mesh(gables,gableMaterial));
     for(const side of [-1,1]){
       detail(roof,x,y+rise/2,z+side*half/2,w+.65,.18,slope,side*angle);
       detail(materials.trim,x,y-.04,z+side*(d/2+.27),w+.7,.15,.13);
@@ -148,6 +184,25 @@ export function buildBay({scene,group,box,ground}){
     }
     detail(materials.trim,x,0,z+d/2+.38,1.5,.12,.7);
   }
+  // Existing cover doubles as compact kiosks; their solid footprints stay unchanged.
+  for(const kiosk of [
+    {x:-7,z:18,w:4,h:2.2,d:2.3,label:'SURF RENTAL'},
+    {x:8,z:18,w:3,h:2.85,d:4,label:'BEACH MARKET'},
+    {x:-7,z:-18,w:4,h:2.85,d:2.3,label:'TIDE STAND'},
+    {x:8,z:-18,w:3,h:3.5,d:4,label:'PIER SUPPLY'},
+  ]){
+    const {x,z,w,h,d}=kiosk,face=z+d/2+.1;
+    detail(materials.trim,x,h-.14,z,w+.18,.18,d+.18);
+    detail(materials.dark,x,.5,face,w*.72,1.15,.12);
+    detail(materials.window,x,.58,face+.08,w*.62,.98,.05);
+    detail(materials.trim,x,1.03,face+.13,w*.62,.07,.06);
+    for(let i=-2;i<=2;i++)detail(i%2?materials.trim:materials.awning,x+i*w*.14,1.86,face+.48,w*.15,.1,1.0,.13);
+    detail(materials.wood,x,.35,face+.38,w*.75,.14,.55);
+    const sign=signTexture(kiosk.label);textures.push(sign);
+    const signMat=mat(0xffffff,{map:sign});
+    const signMesh=new THREE.Mesh(new THREE.PlaneGeometry(w*.75,.45),signMat);
+    signMesh.position.set(x,h-.38,face+.11);group.add(signMesh);
+  }
   for(const crate of BAY_CRATES){
     const {x,z,w,h,d}=crate;
     box(x,0,z,w,h,d,materials.crate,true);
@@ -156,6 +211,23 @@ export function buildBay({scene,group,box,ground}){
       detail(materials.crateDark,x,.13,z+s*(d/2+.02),w,.12,.06);
       detail(materials.crateDark,x,h-.22,z+s*(d/2+.02),w,.12,.06);
       detail(materials.crateDark,x,.14,z+s*(d/2+.04),w*.95,.12,.06,0,0,.58*s);
+    }
+  }
+  for(const car of BAY_CARS){
+    const {x,z}=car,paint=mat(car.color),glass=materials.window;
+    box(x,0,z,2.1,.95,4,paint,true);
+    box(x,.95,z+.18,1.75,.6,1.9,glass,true);
+    detail(materials.trim,x,1.55,z+.18,1.88,.12,2.05);
+    detail(materials.dark,x,.18,z-2.04,2.12,.18,.12);
+    detail(materials.dark,x,.18,z+2.04,2.12,.18,.12);
+    for(const s of [-1,1]){
+      detail(materials.lantern,x+s*.68,.55,z-2.06,.4,.22,.1);
+      detail(materials.awning,x+s*.68,.55,z+2.06,.4,.18,.1);
+      detail(materials.darkWood,x+s*1.08,.12,z-1.22,.16,.6,.7);
+      detail(materials.darkWood,x+s*1.08,.12,z+1.22,.16,.6,.7);
+      detail(materials.metal,x+s*1.17,.23,z-1.22,.04,.32,.32);
+      detail(materials.metal,x+s*1.17,.23,z+1.22,.04,.32,.32);
+      detail(materials.trim,x+s*.86,1.02,z+.17,.08,.52,.08);
     }
   }
   for(const [x,z] of BAY_PALMS){
@@ -212,9 +284,11 @@ export function buildBay({scene,group,box,ground}){
   const cloudGeo=new THREE.SphereGeometry(1,8,6);
   for(let i=0;i<8;i++){
     const cloud=new THREE.Group();
-    for(let j=0;j<3;j++){const puff=new THREE.Mesh(cloudGeo,cloudMat);puff.position.set(j*1.8,Math.abs(j-1)*-.25,0);puff.scale.set(2.2,.65,1.1);cloud.add(puff);}
-    cloud.position.set(-45+i*13,15+(i%3)*2,-50+(i%2)*100);clouds.add(cloud);
+    for(let j=0;j<5;j++){const puff=new THREE.Mesh(cloudGeo,cloudMat);puff.position.set(j*1.3,(j===2?.35:0),0);puff.scale.set(1.7,j===2?1.1:.7,1.2);cloud.add(puff);}
+    cloud.position.set(-45+i*13,17+(i%3)*2,-50+(i%2)*100);clouds.add(cloud);
   }
   group.add(clouds);
+  const sun=new THREE.Mesh(new THREE.SphereGeometry(3,16,12),new THREE.MeshBasicMaterial({color:0xffe6af,fog:false}));
+  sun.position.set(-55,35,-65);group.add(sun);
   return {textures,update(dt){water.offset.x=(water.offset.x+dt*.004)%1;clouds.position.x=(clouds.position.x+dt*.05)%5;}};
 }

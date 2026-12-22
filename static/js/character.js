@@ -29,6 +29,12 @@ export function createCharacter(color=0x2f7bff) {
     part(arm,.29,.2,.44,s*.02,-.04,0,armor);
     part(arm,.19,.52,.2,0,-.32,0,dark);
     part(arm,.22,.2,.23,0,-.57,.02,trim); arms.push(arm);
+    if(s===1){
+      part(arm,.13,.14,.42,0,-.45,.20,dark);
+      part(arm,.14,.06,.22,0,-.36,.18,armor);
+      part(arm,.045,.045,.25,0,-.43,.48,trim);
+      part(arm,.14,.025,.18,0,-.33,.16,glow);
+    }
     const leg=new THREE.Group(); leg.position.set(s*.2,.75,0); root.add(leg);
     part(leg,.25,.5,.28,0,-.24,0,armor);
     part(leg,.23,.27,.25,0,-.59,0,dark);

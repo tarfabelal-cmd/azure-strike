@@ -11,8 +11,12 @@ export const WEAPONS = [
 
 export function createViewmodel(camera) {
   const root=new THREE.Group(),holder=new THREE.Group();root.add(holder);camera.add(root);
-  holder.position.set(.32,-.32,-.58);
+  holder.position.set(.34,-.40,-.72);holder.scale.setScalar(.8);holder.rotation.y=.18;
   const unit=new THREE.BoxGeometry(1,1,1),cylinder=new THREE.CylinderGeometry(1,1,1,12),sphere=new THREE.SphereGeometry(1,8,6);
+  const receiverShape=new THREE.Shape();
+  receiverShape.moveTo(-.5,-.32);receiverShape.lineTo(-.38,-.5);receiverShape.lineTo(.38,-.5);receiverShape.lineTo(.5,-.32);
+  receiverShape.lineTo(.5,.32);receiverShape.lineTo(.38,.5);receiverShape.lineTo(-.38,.5);receiverShape.lineTo(-.5,.32);receiverShape.closePath();
+  const receiver=new THREE.ExtrudeGeometry(receiverShape,{depth:1,bevelEnabled:false});receiver.translate(0,0,-.5);
   const mat=(color,extra={})=>new THREE.MeshStandardMaterial({color,roughness:.48,metalness:.3,...extra});
   const dark=mat(0x162a39),rubber=mat(0x253642,{roughness:.85}),steel=mat(0x8aa5ae,{metalness:.7,roughness:.3});
   const cream=mat(0xe4e9dc),blue=mat(0x357ea1),teal=mat(0x48a99f),orange=mat(0xe29b56),red=mat(0xbb685a);
@@ -29,7 +33,7 @@ export function createViewmodel(camera) {
     const o=new THREE.Mesh(sphere,m);o.position.set(x,y,z);o.scale.setScalar(r);parent.add(o);return o;
   }
   function detail(parent,len,palette){
-    box(parent,0,.005,-.05,.23,.21,len,palette);
+    const body=new THREE.Mesh(receiver,palette);body.position.set(0,.005,-.05);body.scale.set(.23,.21,len);parent.add(body);
     box(parent,0,.11,-.06,.22,.035,len*.92,steel);
     box(parent,0,-.105,-.05,.21,.035,len*.94,dark);
     box(parent,.119,.02,-.08,.012,.09,len*.68,dark);
@@ -59,7 +63,7 @@ export function createViewmodel(camera) {
     box(parent,0,.18,z,.10,.09,.19,dark);
     tube(parent,0,.25,z,.075,.28,dark);
     tube(parent,0,.25,z-.15,.065,.025,light);
-    tube(parent,0,.25,z+.15,.065,.025,steel);
+    tube(parent,0,.25,z+.15,.065,.025,steel);tube(parent,0,.25,z+.168,.047,.015,light);
     box(parent,.09,.25,z,.06,.035,.07,steel);
   }
   function stock(parent,z=.40){
@@ -132,8 +136,8 @@ export function createViewmodel(camera) {
     if(performance.now()>flashUntil)flashes.forEach(f=>f.visible=false);
     switchMotion=Math.max(0,switchMotion-dt*4);
     const bob=moving?Math.sin(time*8)*.008:Math.sin(time*1.7)*.003;
-    holder.position.x=THREE.MathUtils.lerp(holder.position.x,ads ? .12 : .32,Math.min(1,dt*9));
-    holder.position.y=THREE.MathUtils.lerp(holder.position.y,(ads?-.24:-.32)+bob-switchMotion*.15,Math.min(1,dt*9));
+    holder.position.x=THREE.MathUtils.lerp(holder.position.x,ads ? .13 : .34,Math.min(1,dt*9));
+    holder.position.y=THREE.MathUtils.lerp(holder.position.y,(ads?-.31:-.40)+bob-switchMotion*.15,Math.min(1,dt*9));
     holder.rotation.z=THREE.MathUtils.lerp(holder.rotation.z,(sprinting?-.16:0)-reloading*.4,Math.min(1,dt*8));
     holder.rotation.x=THREE.MathUtils.lerp(holder.rotation.x,reloading*.25+switchMotion*.15,Math.min(1,dt*8));
   };

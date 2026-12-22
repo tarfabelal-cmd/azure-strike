@@ -67,6 +67,16 @@ export function makeMap(scene, index) {
     box(-25,14.2,-25,4,.3,4,wallMaterial);
     box(-25,15,-25,.3,.8,.3,dark);
     environment=buildBay({scene,group,box,ground});
+    const shadowGeometry=new THREE.PlaneGeometry(1,1);
+    const shadowMaterial=new THREE.MeshBasicMaterial({color:0x38505a,transparent:true,opacity:.16,depthWrite:false});
+    const shadow=new THREE.InstancedMesh(shadowGeometry,shadowMaterial,Math.max(0,colliders.length-4));
+    const dummy=new THREE.Object3D();
+    colliders.slice(4).forEach((b,i)=>{
+      dummy.position.set((b.minX+b.maxX)/2+.45,.045,(b.minZ+b.maxZ)/2+.45);
+      dummy.rotation.set(-Math.PI/2,0,0);
+      dummy.scale.set(b.maxX-b.minX+.8,b.maxZ-b.minZ+.8,1);dummy.updateMatrix();shadow.setMatrixAt(i,dummy.matrix);
+    });
+    shadow.instanceMatrix.needsUpdate=true;shadow.renderOrder=1;group.add(shadow);
   } else {
     box(-25,0,-25,2,10,2,accent,true);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(2.5,.18,8,32),accent);
