@@ -8,19 +8,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="css/base.css">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body>
 <div id="shell">
-  <header class="topbar"><a href="/" class="logo">AZURE<span>STRIKE</span><small>ARENA PROTOCOL</small></a>
+  <header class="topbar"><a href="./index.html" class="logo">AZURE<span>STRIKE</span><small>ARENA PROTOCOL</small></a>
     <div class="profile"><span id="profile-level">LVL —</span><span id="profile-coins">— CREDITS</span><label class="sr-only" for="player-name">Player name</label><input id="player-name" maxlength="20" value="Pilot" aria-label="Player name"></div></header>
   <main>
     <section id="home" class="screen">
       <div class="hero-copy"><div class="eyebrow"><i></i> SYSTEM ONLINE · OFFLINE ARENA</div><h1>OWN THE<br><em>ARENA.</em></h1>
         <p>Drop in, sharpen your aim, and fight through the opposition in a stylized single-player arena.</p>
         <div class="menu-buttons"><button id="quick" class="primary">QUICK PLAY <span>→</span></button><button id="online-open">PLAY WITH FRIENDS <span>→</span></button><button id="survival">SURVIVAL WAVES <span>→</span></button><button id="training">TRAINING RANGE <span>→</span></button></div>
-        <div class="menu-links"><button data-open="shop">ITEM SHOP</button><button data-open="progress">PROGRESS</button><button data-open="help">HOW TO PLAY</button><button data-open="settings">SETTINGS</button><a href="/viewer">CHARACTER VIEWER ↗</a></div>
+        <div class="menu-links"><button data-open="shop">ITEM SHOP</button><button data-open="progress">PROGRESS</button><button data-open="help">HOW TO PLAY</button><button data-open="settings">SETTINGS</button><a href="./viewer.html">CHARACTER VIEWER ↗</a></div>
       </div>
       <div class="map-card"><div class="map-art"><div class="sun"></div><div class="island island-a"></div><div class="island island-b"></div><div class="grid-lines"></div><span class="map-number">01</span></div>
         <div class="map-info"><div class="map-nav"><span id="map-count">MAP 01 / 08</span><div><button id="map-prev" aria-label="Previous map">←</button><button id="map-next" aria-label="Next map">→</button></div></div><h2 id="map-name">Azure Bay</h2><p id="map-description"></p>
@@ -81,6 +81,6 @@
   <div id="upgrades" class="overlay hidden"><div class="modal"><div class="eyebrow">WAVE CLEARED</div><h2>CHOOSE AN UPGRADE</h2><div class="upgrade-grid"><button id="upgrade-damage">+20% DAMAGE</button><button id="upgrade-health">+25 MAX HEALTH</button><button id="upgrade-ammo">AMMO RESUPPLY</button><button id="upgrade-speed">+12% SPEED</button></div></div></div>
 </div>
 <div id="toast" role="status" class="hidden"></div>
-<script type="module">import('/static/js/main.js?v=2').catch(error=>{console.error(error);const toast=document.getElementById('toast');toast.textContent='Could not load the game. Check your internet connection and reload.';toast.classList.remove('hidden');});</script>
+<script type="module">import('./js/main.js?v=2').catch(error=>{console.error(error);const toast=document.getElementById('toast');toast.textContent='Could not load the game. Check your internet connection and reload.';toast.classList.remove('hidden');});</script>
 </body>
 </html>

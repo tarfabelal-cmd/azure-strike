@@ -2,8 +2,10 @@ import {MAPS} from './maps.js?v=2';
 import {Game} from './game.js?v=2';
 import {AudioFX} from './audio.js';
 import {Network} from './net.js';
+import {localProfileRequest} from './local-profile.js';
 
 const $=id=>document.getElementById(id);
+const STATIC_DEPLOYMENT=location.hostname.endsWith('.github.io');
 const audio=new AudioFX();
 const defaults={sensitivity:1,fov:80,quality:'medium',volume:.35,invert:false,headbob:true,autoReload:true};
 let saved={};
@@ -20,6 +22,7 @@ let profile=null, mapIndex=0, game=null, catalog=[];
 let network=null, lobby=null, matchSetup=null, latestState=null;
 const toast=message=>{const el=$('toast');el.textContent=message;el.classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.add('hidden'),4000);};
 async function request(path,data){
+  if(STATIC_DEPLOYMENT)return localProfileRequest(path,data);
   const res=await fetch(path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});
   if(!res.ok){let detail;try{detail=(await res.json()).detail;}catch{detail=res.statusText;}throw new Error(typeof detail==='string'?detail:`Request failed (${res.status})`);}
   return res.json();
@@ -175,6 +178,13 @@ for(const key of Object.keys(defaults)){
 }
 audio.volume=settings.volume;
 $('quick').addEventListener('click',()=>start('arena'));$('survival').addEventListener('click',()=>start('survival'));$('training').addEventListener('click',()=>start('training'));
+$('online-open').disabled=STATIC_DEPLOYMENT;
+$('online-open').title=STATIC_DEPLOYMENT?'Online rooms require the self-hosted server.':'';
+if(STATIC_DEPLOYMENT){
+  $('online-open').textContent='ONLINE · LOCAL SERVER ONLY';
+  document.querySelector('#progress .leader-heading h2').textContent='LOCAL LEADERBOARD';
+  document.querySelector('footer span').textContent='AZURE STRIKE / WEB BUILD';
+}
 $('online-open').addEventListener('click',()=>show('online'));
 $('create-room').addEventListener('click',()=>connectRoom(roomCode(),true));
 $('join-room').addEventListener('click',()=>connectRoom($('room-code-input').value.trim().toUpperCase(),false));

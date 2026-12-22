@@ -13,6 +13,12 @@ python server.py
 
 Open **http://localhost:8000**. The first run creates `azure_strike.sqlite3` next to `server.py`. The Three.js module and optional Google fonts are loaded from CDNs, so internet access is required. There is no JavaScript build step.
 
+## Play on the web
+
+The static browser build is published at **https://tarfabelal-cmd.github.io/azure-strike/**. It supports the single-player modes, with profiles and progress saved in that browser's local storage. Online rooms require the Python server and are disabled on the public static site; the site does not expose the unauthenticated API.
+
+GitHub Pages is deployed from `static/` by `.github/workflows/pages.yml` after each push to `main`.
+
 **Security:** the server listens on `0.0.0.0:8000` as requested but has no account authentication, TLS, or robust anti-cheat. The REST profiles, shop, and offline match results trust the client, and anyone who can reach the server can modify them. Multiplayer verifies several actions server-side, but it still trusts client movement and identity in important ways. Run only on a trusted network; do not expose it to the internet or use its leaderboard competitively.
 
 ## Controls

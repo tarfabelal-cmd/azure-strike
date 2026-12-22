@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {createCharacter,CLASSES} from './character.js';
+import {localProfileRequest} from './local-profile.js';
 const holder=document.getElementById('viewer'),select=document.getElementById('class');
 CLASSES.forEach((c,i)=>{const option=document.createElement('option');option.value=i;option.textContent=c.name;select.append(option);});
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1626);
@@ -12,7 +13,13 @@ let model,skin=null;
 function rebuild(){if(model)scene.remove(model);model=createCharacter(skin??CLASSES[Number(select.value)].color);scene.add(model);}
 select.addEventListener('change',()=>{skin=null;rebuild();});
 const playerId=localStorage.getItem('azure-player-id');
-if(playerId)Promise.all([fetch(`/api/profile/${encodeURIComponent(playerId)}`),fetch('/api/shop')]).then(async([p,s])=>{if(!p.ok||!s.ok)throw new Error('Could not load equipped color');const profile=await p.json(),items=await s.json(),item=items.find(i=>i.id===profile.equipped);if(item){skin=new THREE.Color(item.color).getHex();rebuild();}}).catch(e=>{document.querySelector('.viewer-note').textContent=e.message;});
+if(playerId){
+  const load=location.hostname.endsWith('.github.io')
+    ?Promise.resolve([localProfileRequest(`/api/profile/${encodeURIComponent(playerId)}`),localProfileRequest('/api/shop')])
+    :Promise.all([fetch(`/api/profile/${encodeURIComponent(playerId)}`).then(r=>r.json()),fetch('/api/shop').then(r=>r.json())]);
+  load.then(([profile,items])=>{const item=items.find(i=>i.id===profile.equipped);if(item){skin=new THREE.Color(item.color).getHex();rebuild();}})
+    .catch(e=>{document.querySelector('.viewer-note').textContent=e.message;});
+}
 rebuild();
 window.addEventListener('resize',()=>{camera.aspect=holder.clientWidth/holder.clientHeight;camera.updateProjectionMatrix();renderer.setSize(holder.clientWidth,holder.clientHeight);});
 const clock=new THREE.Clock();
