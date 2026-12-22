@@ -1,0 +1,5 @@
+__pycache__/
+*.py[cod]
+azure_strike.sqlite3
+.env
+.venv/

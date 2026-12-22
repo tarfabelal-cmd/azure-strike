@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Azure Strike</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="shell">
+  <header class="topbar"><a href="/" class="logo">AZURE<span>STRIKE</span><small>ARENA PROTOCOL</small></a>
+    <div class="profile"><span id="profile-level">LVL —</span><span id="profile-coins">— CREDITS</span><label class="sr-only" for="player-name">Player name</label><input id="player-name" maxlength="20" value="Pilot" aria-label="Player name"></div></header>
+  <main>
+    <section id="home" class="screen">
+      <div class="hero-copy"><div class="eyebrow"><i></i> SYSTEM ONLINE · OFFLINE ARENA</div><h1>OWN THE<br><em>ARENA.</em></h1>
+        <p>Drop in, sharpen your aim, and fight through the opposition in a stylized single-player arena.</p>
+        <div class="menu-buttons"><button id="quick" class="primary">QUICK PLAY <span>→</span></button><button id="online-open">PLAY WITH FRIENDS <span>→</span></button><button id="survival">SURVIVAL WAVES <span>→</span></button><button id="training">TRAINING RANGE <span>→</span></button></div>
+        <div class="menu-links"><button data-open="shop">ITEM SHOP</button><button data-open="progress">PROGRESS</button><button data-open="help">HOW TO PLAY</button><button data-open="settings">SETTINGS</button><a href="/viewer">CHARACTER VIEWER ↗</a></div>
+      </div>
+      <div class="map-card"><div class="map-art"><div class="sun"></div><div class="island island-a"></div><div class="island island-b"></div><div class="grid-lines"></div><span class="map-number">01</span></div>
+        <div class="map-info"><div class="map-nav"><span id="map-count">MAP 01 / 08</span><div><button id="map-prev" aria-label="Previous map">←</button><button id="map-next" aria-label="Next map">→</button></div></div><h2 id="map-name">Azure Bay</h2><p id="map-description"></p>
+          <div class="setup-grid"><label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option><option value="insane">Insane</option></select></label>
+            <label>Opponents<input id="bots" type="number" min="1" max="11" value="5"></label>
+            <label>Score limit<input id="score-limit" type="number" min="1" max="100" value="15"></label>
+            <label>Time limit (min)<input id="time-limit" type="number" min="1" max="30" value="5"></label></div>
+          <p class="tiny">Quick Play is player vs bots. Online rooms are player free-for-all.</p>
+        </div></div>
+    </section>
+    <section id="online" class="screen panel-screen hidden">
+      <div class="section-head"><div><div class="eyebrow">ONLINE PROTOTYPE</div><h1>PLAY WITH FRIENDS</h1></div><button id="online-back" class="back">← BACK</button></div>
+      <p>Private-by-code rooms for 2–8 players. Use only on a trusted network; the server has no account authentication.</p>
+      <div id="room-connect" class="room-connect"><button id="create-room" class="primary">CREATE ROOM</button><span>OR</span><label>ROOM CODE <input id="room-code-input" maxlength="5" autocomplete="off" placeholder="ABCDE"></label><button id="join-room">JOIN ROOM</button></div>
+      <p id="room-status" role="status"></p>
+      <div id="room-lobby" class="hidden"><div class="room-heading"><h2>ROOM <span id="room-code"></span></h2><span id="room-role"></span></div>
+        <div class="room-grid"><div><h3>PLAYERS</h3><div id="room-players"></div><div class="room-actions"><button id="room-ready">READY</button><button id="room-start" class="primary">START MATCH</button><button id="room-leave">LEAVE ROOM</button></div>
+          <div class="setup-grid room-options"><label>MAP<select id="room-map"></select></label><label>SCORE LIMIT<input id="room-score" type="number" min="1" max="100" value="15"></label><label>TIME LIMIT (MIN)<input id="room-time" type="number" min="1" max="30" value="5"></label></div>
+        </div><div><h3>ROOM CHAT</h3><div id="room-chat" class="room-chat" aria-live="polite"></div><form id="chat-form" class="chat-form"><label class="sr-only" for="chat-input">Chat message</label><input id="chat-input" maxlength="160" placeholder="Type a message"><button>SEND</button></form></div></div>
+      </div>
+    </section>
+    <section id="deploy" class="screen panel-screen hidden"><div class="eyebrow">MATCH READY</div><h1>DEPLOY TO ARENA</h1><p>The match runs in real time. Click to enter and allow mouse pointer lock.</p><button id="deploy-button" class="primary">ENTER MATCH →</button><button id="deploy-leave">LEAVE ROOM</button></section>
+    <section id="shop" class="screen panel-screen hidden"><div class="section-head"><div><div class="eyebrow">CUSTOMIZE</div><h1>ITEM SHOP</h1></div><button class="back">← BACK</button></div><p>Earn credits in matches. These cosmetic colors tint the character viewer.</p><div id="shop-items" class="cards"></div></section>
+    <section id="progress" class="screen panel-screen hidden"><div class="section-head"><div><div class="eyebrow">YOUR RECORD</div><h1>PROGRESS</h1></div><button class="back">← BACK</button></div><div id="stats" class="stats"></div>
+      <h2>DAILY CHALLENGES <small id="daily-date"></small></h2><p class="tiny">Progress resets at midnight UTC. Challenges do not award additional credits.</p><div id="daily-challenges" class="achievement-grid"></div>
+      <h2>ACHIEVEMENTS</h2><div id="achievements" class="achievement-grid"></div>
+      <div class="leader-heading"><h2>SERVER LEADERBOARD</h2><label>RANK BY <select id="leader-sort"><option value="xp">XP</option><option value="kills">Eliminations</option><option value="best_wave">Best wave</option></select></label></div><div id="leaderboard"></div>
+    </section>
+    <section id="help" class="screen panel-screen hidden"><div class="section-head"><div><div class="eyebrow">FIELD GUIDE</div><h1>HOW TO PLAY</h1></div><button class="back">← BACK</button></div><div class="help-grid">
+      <article><h2>MOVEMENT</h2><p>W A S D to move · Mouse to look · Shift to sprint · Ctrl or C to crouch · Space to jump.</p></article>
+      <article><h2>COMBAT</h2><p>Left click fires · Hold right click to aim · R reloads · 1–7 or wheel switches weapons · Hold Tab for score · Escape pauses.</p></article>
+      <article><h2>ARENA</h2><p>Reach the score limit before time expires. Eliminated bots respawn. Health and shields are restored after you respawn.</p></article>
+      <article><h2>SURVIVAL</h2><p>Clear increasingly tough waves and choose an upgrade between them. The last enemy on every fifth wave is larger and hits harder.</p></article>
+      <article><h2>TRAINING</h2><p>Hit 30 moving targets in 60 seconds. Ammunition is unlimited in this mode. The results show accuracy and headshots.</p></article>
+      <article><h2>PICKUPS</h2><p>Touch floating green health, blue shield, and gold ammunition crystals. They reappear after 18 seconds.</p></article>
+    </div></section>
+    <section id="settings" class="screen panel-screen hidden"><div class="section-head"><div><div class="eyebrow">MAKE IT YOURS</div><h1>SETTINGS</h1></div><button class="back">← BACK</button></div><div class="settings-grid">
+      <label>Mouse sensitivity <input id="sensitivity" type="range" min=".2" max="3" step=".1"></label>
+      <label>Field of view <input id="fov" type="range" min="60" max="120" step="1"></label>
+      <label>Graphics quality <select id="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High (shadows)</option></select><small>Applies on the next match.</small></label>
+      <label>Sound volume <input id="volume" type="range" min="0" max="1" step=".05"></label>
+      <label class="check"><input id="invert" type="checkbox"> Invert mouse Y</label>
+      <label class="check"><input id="headbob" type="checkbox"> Head bob</label>
+      <label class="check"><input id="autoReload" type="checkbox"> Auto reload on empty</label>
+    </div></section>
+    <section id="result" class="screen panel-screen hidden"><div class="eyebrow">MATCH COMPLETE</div><h1 id="result-title">MISSION COMPLETE</h1><p id="result-info"></p><p id="result-reward"></p><button id="result-back" class="primary">BACK TO LOBBY →</button></section>
+  </main>
+  <footer><span>AZURE STRIKE / LOCAL BUILD</span><span>DESKTOP · KEYBOARD + MOUSE</span></footer>
+</div>
+<div id="game-view" class="hidden"></div>
+<div id="hud" class="hidden">
+  <div class="hud-top"><div><span class="hud-label">OBJECTIVE</span><strong id="score">0</strong></div><div id="timer">5:00</div><div class="hud-map">AZURE STRIKE</div></div>
+  <canvas id="minimap" width="160" height="160" aria-label="Minimap"></canvas>
+  <div id="announcement"></div><div id="killfeed"></div><div id="crosshair"><i></i><b></b></div><div id="hitmarker" class="hidden"></div><div id="damage" class="hidden"></div>
+  <div class="hud-bottom"><div class="vitals"><div><span>HEALTH</span><strong id="health">100</strong></div><div><span>SHIELD</span><strong id="shield">50</strong></div></div><div class="ammo"><span id="weapon">ASSAULT RIFLE</span><strong id="ammo">30 / 150</strong></div></div>
+  <div id="scoreboard" class="overlay hidden"><div class="modal"><h2>SCOREBOARD</h2><p id="score-detail"></p><p>Hold Tab to view</p></div></div>
+  <div id="pause" class="overlay hidden"><div class="modal"><div class="eyebrow">PAUSED LOCALLY</div><h2>TAKE A BREATH.</h2><p id="pause-note"></p><button id="resume" class="primary">RESUME</button><button id="leave">END MATCH</button></div></div>
+  <div id="upgrades" class="overlay hidden"><div class="modal"><div class="eyebrow">WAVE CLEARED</div><h2>CHOOSE AN UPGRADE</h2><div class="upgrade-grid"><button id="upgrade-damage">+20% DAMAGE</button><button id="upgrade-health">+25 MAX HEALTH</button><button id="upgrade-ammo">AMMO RESUPPLY</button><button id="upgrade-speed">+12% SPEED</button></div></div></div>
+</div>
+<div id="toast" role="status" class="hidden"></div>
+<script type="module">import('/static/js/main.js?v=2').catch(error=>{console.error(error);const toast=document.getElementById('toast');toast.textContent='Could not load the game. Check your internet connection and reload.';toast.classList.remove('hidden');});</script>
+</body>
+</html>
